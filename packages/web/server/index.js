@@ -45,7 +45,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DEFAULT_PORT = 3000;
-const DESKTOP_NOTIFY_PREFIX = '[OpenChamberDesktopNotify] ';
+const DESKTOP_NOTIFY_PREFIX = '[DTPAgentDesktopNotify] ';
 const uiNotificationClients = new Set();
 const HEALTH_CHECK_INTERVAL = 15000;
 const SHUTDOWN_TIMEOUT = 10000;
@@ -60,7 +60,7 @@ const TUNNEL_BOOTSTRAP_TTL_MAX_MS = 24 * 60 * 60 * 1000;
 const TUNNEL_SESSION_TTL_DEFAULT_MS = 8 * 60 * 60 * 1000;
 const TUNNEL_SESSION_TTL_MIN_MS = 5 * 60 * 1000;
 const TUNNEL_SESSION_TTL_MAX_MS = 24 * 60 * 60 * 1000;
-const OPENCHAMBER_VERSION = (() => {
+const DTP_AGENT_VERSION = (() => {
   try {
     const packagePath = path.resolve(__dirname, '..', 'package.json');
     const raw = fs.readFileSync(packagePath, 'utf8');
@@ -206,8 +206,8 @@ const normalizeSettingsPaths = (input) => {
   return { settings: next, changed };
 };
 
-const OPENCHAMBER_USER_CONFIG_ROOT = path.join(os.homedir(), '.config', 'openchamber');
-const OPENCHAMBER_USER_THEMES_DIR = path.join(OPENCHAMBER_USER_CONFIG_ROOT, 'themes');
+const DTP_AGENT_USER_CONFIG_ROOT = path.join(os.homedir(), '.config', 'dtp-agent');
+const DTP_AGENT_USER_THEMES_DIR = path.join(DTP_AGENT_USER_CONFIG_ROOT, 'themes');
 
 const MAX_THEME_JSON_BYTES = 512 * 1024;
 
@@ -405,7 +405,7 @@ const normalizeThemeJson = (raw) => {
 
 const readCustomThemesFromDisk = async () => {
   try {
-    const entries = await fsPromises.readdir(OPENCHAMBER_USER_THEMES_DIR, { withFileTypes: true });
+    const entries = await fsPromises.readdir(DTP_AGENT_USER_THEMES_DIR, { withFileTypes: true });
     const themes = [];
     const seen = new Set();
 
@@ -413,7 +413,7 @@ const readCustomThemesFromDisk = async () => {
       if (!entry.isFile()) continue;
       if (!entry.name.toLowerCase().endsWith('.json')) continue;
 
-      const filePath = path.join(OPENCHAMBER_USER_THEMES_DIR, entry.name);
+      const filePath = path.join(DTP_AGENT_USER_THEMES_DIR, entry.name);
       try {
         const stat = await fsPromises.stat(filePath);
         if (!stat.isFile()) continue;
@@ -476,10 +476,10 @@ const resolveWorkspacePath = (targetPath, baseDirectory) => {
     return { ok: true, base: resolvedBase, resolved };
   }
 
-  // Allow writing OpenChamber per-project config under ~/.config/openchamber.
+  // Allow writing DTP Agent per-project config under ~/.config/dtp-agent.
   // LEGACY_PROJECT_CONFIG: migration target root; allowed outside workspace.
-  if (isPathWithinRoot(resolved, OPENCHAMBER_USER_CONFIG_ROOT)) {
-    return { ok: true, base: path.resolve(OPENCHAMBER_USER_CONFIG_ROOT), resolved };
+  if (isPathWithinRoot(resolved, DTP_AGENT_USER_CONFIG_ROOT)) {
+    return { ok: true, base: path.resolve(DTP_AGENT_USER_CONFIG_ROOT), resolved };
   }
 
   return { ok: false, error: 'Path is outside of active workspace' };
@@ -1257,15 +1257,15 @@ const buildTemplateVariables = async (payload, sessionId) => {
   };
 };
 
-const OPENCHAMBER_DATA_DIR = process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber');
-const SETTINGS_FILE_PATH = path.join(OPENCHAMBER_DATA_DIR, 'settings.json');
-const PUSH_SUBSCRIPTIONS_FILE_PATH = path.join(OPENCHAMBER_DATA_DIR, 'push-subscriptions.json');
-const CLOUDFLARE_MANAGED_REMOTE_TUNNELS_FILE_PATH = path.join(OPENCHAMBER_DATA_DIR, 'cloudflare-managed-remote-tunnels.json');
-const CLOUDFLARE_LEGACY_NAMED_TUNNELS_FILE_PATH = path.join(OPENCHAMBER_DATA_DIR, 'cloudflare-named-tunnels.json');
+const DTP_AGENT_DATA_DIR = process.env.DTP_AGENT_DATA_DIR
+  ? path.resolve(process.env.DTP_AGENT_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'dtp-agent');
+const SETTINGS_FILE_PATH = path.join(DTP_AGENT_DATA_DIR, 'settings.json');
+const PUSH_SUBSCRIPTIONS_FILE_PATH = path.join(DTP_AGENT_DATA_DIR, 'push-subscriptions.json');
+const CLOUDFLARE_MANAGED_REMOTE_TUNNELS_FILE_PATH = path.join(DTP_AGENT_DATA_DIR, 'cloudflare-managed-remote-tunnels.json');
+const CLOUDFLARE_LEGACY_NAMED_TUNNELS_FILE_PATH = path.join(DTP_AGENT_DATA_DIR, 'cloudflare-named-tunnels.json');
 const CLOUDFLARE_MANAGED_REMOTE_TUNNELS_VERSION = 1;
-const PROJECT_ICONS_DIR_PATH = path.join(OPENCHAMBER_DATA_DIR, 'project-icons');
+const PROJECT_ICONS_DIR_PATH = path.join(DTP_AGENT_DATA_DIR, 'project-icons');
 const PROJECT_ICON_MIME_TO_EXTENSION = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
@@ -1409,7 +1409,7 @@ const applyProjectIconSvgTheme = (svgMarkup, themeVariant, iconColor) => {
     return svgMarkup;
   }
 
-  const overrideStyle = `<style data-openchamber-theme-icon="1">:root{color:${color}!important;}</style>`;
+  const overrideStyle = `<style data-dtp-agent-theme-icon="1">:root{color:${color}!important;}</style>`;
   return `${svgMarkup.slice(0, svgOpenTagEndIndex + 1)}${overrideStyle}${svgMarkup.slice(svgOpenTagEndIndex + 1)}`;
 };
 
@@ -1962,7 +1962,7 @@ const sanitizeProjects = (input) => {
   return result;
 };
 
-const DEFAULT_PWA_APP_NAME = 'OpenChamber - AI Coding Assistant';
+const DEFAULT_PWA_APP_NAME = 'DTP Agent - AI Coding Assistant';
 const PWA_APP_NAME_MAX_LENGTH = 64;
 
 const normalizePwaAppName = (value, fallback = '') => {
@@ -3210,7 +3210,7 @@ const updateSessionState = (sessionId, status, eventId, metadata = {}) => {
     for (const res of uiNotificationClients) {
       try {
         writeSseEvent(res, {
-          type: 'openchamber:session-status',
+          type: 'dtp-agent:session-status',
           properties: {
             sessionId,
             status: state.status,
@@ -3316,7 +3316,7 @@ const markSessionViewed = (sessionId, clientId) => {
       for (const res of uiNotificationClients) {
         try {
           writeSseEvent(res, {
-            type: 'openchamber:session-status',
+            type: 'dtp-agent:session-status',
             properties: {
               sessionId,
               status: state.status,
@@ -3466,17 +3466,17 @@ const resetAllSessionActivityToIdle = () => {
 };
 
 const resolveVapidSubject = async () => {
-  const configured = process.env.OPENCHAMBER_VAPID_SUBJECT;
+  const configured = process.env.DTP_AGENT_VAPID_SUBJECT;
   if (typeof configured === 'string' && configured.trim().length > 0) {
     return configured.trim();
   }
 
-  const originEnv = process.env.OPENCHAMBER_PUBLIC_ORIGIN;
+  const originEnv = process.env.DTP_AGENT_PUBLIC_ORIGIN;
   if (typeof originEnv === 'string' && originEnv.trim().length > 0) {
     const trimmed = originEnv.trim();
     // Convert http://localhost to mailto for VAPID compatibility
     if (trimmed.startsWith('http://localhost')) {
-      return 'mailto:openchamber@localhost';
+      return 'mailto:dtp-agent@localhost';
     }
     return trimmed;
   }
@@ -3488,7 +3488,7 @@ const resolveVapidSubject = async () => {
       const trimmed = stored.trim();
       // Convert http://localhost to mailto for VAPID compatibility
       if (trimmed.startsWith('http://localhost')) {
-        return 'mailto:openchamber@localhost';
+        return 'mailto:dtp-agent@localhost';
       }
       return trimmed;
     }
@@ -3496,7 +3496,7 @@ const resolveVapidSubject = async () => {
     // ignore
   }
 
-  return 'mailto:openchamber@localhost';
+  return 'mailto:dtp-agent@localhost';
 };
 
 const ensurePushInitialized = async () => {
@@ -3504,8 +3504,8 @@ const ensurePushInitialized = async () => {
   const keys = await getOrCreateVapidKeys();
   const subject = await resolveVapidSubject();
 
-  if (subject === 'mailto:openchamber@localhost') {
-    console.warn('[Push] No public origin configured for VAPID; set OPENCHAMBER_VAPID_SUBJECT or enable push once from a real origin.');
+  if (subject === 'mailto:dtp-agent@localhost') {
+    console.warn('[Push] No public origin configured for VAPID; set DTP_AGENT_VAPID_SUBJECT or enable push once from a real origin.');
   }
 
   webPush.setVapidDetails(subject, keys.publicKey, keys.privateKey);
@@ -3581,7 +3581,7 @@ const persistSettings = async (changes) => {
 
 // HMR-persistent state via globalThis
 // These values survive Vite HMR reloads to prevent zombie OpenCode processes
-const HMR_STATE_KEY = '__openchamberHmrState';
+const HMR_STATE_KEY = '__dtpAgentHmrState';
 const getHmrState = () => {
   if (!globalThis[HMR_STATE_KEY]) {
     globalThis[HMR_STATE_KEY] = {
@@ -3745,8 +3745,8 @@ async function probeExternalOpenCode(port, origin) {
 const ENV_CONFIGURED_OPENCODE_PORT = (() => {
   const raw =
     process.env.OPENCODE_PORT ||
-    process.env.OPENCHAMBER_OPENCODE_PORT ||
-    process.env.OPENCHAMBER_INTERNAL_PORT;
+    process.env.DTP_AGENT_OPENCODE_PORT ||
+    process.env.DTP_AGENT_INTERNAL_PORT;
   if (!raw) {
     return null;
   }
@@ -3789,14 +3789,14 @@ const ENV_CONFIGURED_OPENCODE_HOST = (() => {
 const ENV_EFFECTIVE_PORT = ENV_CONFIGURED_OPENCODE_HOST?.port ?? ENV_CONFIGURED_OPENCODE_PORT;
 
 const ENV_CONFIGURED_OPENCODE_HOSTNAME = (() => {
-  const raw = process.env.OPENCHAMBER_OPENCODE_HOSTNAME;
+  const raw = process.env.DTP_AGENT_OPENCODE_HOSTNAME;
   if (typeof raw !== 'string') {
     return '127.0.0.1';
   }
   const trimmed = raw.trim();
   if (!trimmed) {
     console.warn(
-      `[config] Ignoring OPENCHAMBER_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: empty after trimming`,
+      `[config] Ignoring DTP_AGENT_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: empty after trimming`,
     );
     return '127.0.0.1';
   }
@@ -3804,15 +3804,15 @@ const ENV_CONFIGURED_OPENCODE_HOSTNAME = (() => {
 })();
 
 const ENV_SKIP_OPENCODE_START = process.env.OPENCODE_SKIP_START === 'true' ||
-                                    process.env.OPENCHAMBER_SKIP_OPENCODE_START === 'true';
-const ENV_DESKTOP_NOTIFY = process.env.OPENCHAMBER_DESKTOP_NOTIFY === 'true';
+                                    process.env.DTP_AGENT_SKIP_OPENCODE_START === 'true';
+const ENV_DESKTOP_NOTIFY = process.env.DTP_AGENT_DESKTOP_NOTIFY === 'true';
 const ENV_CONFIGURED_OPENCODE_WSL_DISTRO =
   typeof process.env.OPENCODE_WSL_DISTRO === 'string' && process.env.OPENCODE_WSL_DISTRO.trim().length > 0
     ? process.env.OPENCODE_WSL_DISTRO.trim()
     : (
-      typeof process.env.OPENCHAMBER_OPENCODE_WSL_DISTRO === 'string' &&
-      process.env.OPENCHAMBER_OPENCODE_WSL_DISTRO.trim().length > 0
-        ? process.env.OPENCHAMBER_OPENCODE_WSL_DISTRO.trim()
+      typeof process.env.DTP_AGENT_OPENCODE_WSL_DISTRO === 'string' &&
+      process.env.DTP_AGENT_OPENCODE_WSL_DISTRO.trim().length > 0
+        ? process.env.DTP_AGENT_OPENCODE_WSL_DISTRO.trim()
         : null
     );
 
@@ -4051,7 +4051,7 @@ function applyLoginShellEnvSnapshot() {
 applyLoginShellEnvSnapshot();
 
 const ENV_CONFIGURED_API_PREFIX = normalizeApiPrefix(
-  process.env.OPENCODE_API_PREFIX || process.env.OPENCHAMBER_API_PREFIX || ''
+  process.env.OPENCODE_API_PREFIX || process.env.DTP_AGENT_API_PREFIX || ''
 );
 
   if (ENV_CONFIGURED_API_PREFIX && ENV_CONFIGURED_API_PREFIX !== '') {
@@ -4079,7 +4079,7 @@ function resolveGitBinaryForSpawn() {
     return resolvedGitBinary;
   }
 
-  const explicit = [process.env.GIT_BINARY, process.env.OPENCHAMBER_GIT_BINARY]
+  const explicit = [process.env.GIT_BINARY, process.env.DTP_AGENT_GIT_BINARY]
     .map((value) => (typeof value === 'string' ? value.trim() : ''))
     .filter(Boolean);
   for (const candidate of explicit) {
@@ -4202,7 +4202,7 @@ function resolveWslExecutablePath() {
     return null;
   }
 
-  const explicit = [process.env.WSL_BINARY, process.env.OPENCHAMBER_WSL_BINARY]
+  const explicit = [process.env.WSL_BINARY, process.env.DTP_AGENT_WSL_BINARY]
     .map((v) => (typeof v === 'string' ? v.trim() : ''))
     .filter(Boolean);
 
@@ -4319,8 +4319,8 @@ function resolveOpencodeCliPath() {
   const explicit = [
     process.env.OPENCODE_BINARY,
     process.env.OPENCODE_PATH,
-    process.env.OPENCHAMBER_OPENCODE_PATH,
-    process.env.OPENCHAMBER_OPENCODE_BIN,
+    process.env.DTP_AGENT_OPENCODE_PATH,
+    process.env.DTP_AGENT_OPENCODE_BIN,
   ]
     .map((v) => (typeof v === 'string' ? v.trim() : ''))
     .filter(Boolean);
@@ -4440,7 +4440,7 @@ function resolveOpencodeCliPath() {
 }
 
 function resolveNodeCliPath() {
-  const explicit = [process.env.NODE_BINARY, process.env.OPENCHAMBER_NODE_BINARY]
+  const explicit = [process.env.NODE_BINARY, process.env.DTP_AGENT_NODE_BINARY]
     .map((v) => (typeof v === 'string' ? v.trim() : ''))
     .filter(Boolean);
 
@@ -4512,7 +4512,7 @@ function resolveNodeCliPath() {
 }
 
 function resolveBunCliPath() {
-  const explicit = [process.env.BUN_BINARY, process.env.OPENCHAMBER_BUN_BINARY]
+  const explicit = [process.env.BUN_BINARY, process.env.DTP_AGENT_BUN_BINARY]
     .map((v) => (typeof v === 'string' ? v.trim() : ''))
     .filter(Boolean);
 
@@ -5210,7 +5210,7 @@ function broadcastUiNotification(payload) {
   for (const res of uiNotificationClients) {
     try {
       writeSseEvent(res, {
-        type: 'openchamber:notification',
+        type: 'dtp-agent:notification',
         properties: {
           ...payload,
           // Tell the UI whether the sidecar stdout notification channel is active.
@@ -5788,18 +5788,18 @@ function scheduleOpenCodeApiDetection() {
 function parseArgs(argv = process.argv.slice(2)) {
   const args = Array.isArray(argv) ? [...argv] : [];
   const envPassword =
-    process.env.OPENCHAMBER_UI_PASSWORD ||
+    process.env.DTP_AGENT_UI_PASSWORD ||
     process.env.OPENCODE_UI_PASSWORD ||
     null;
-  const envCfTunnel = process.env.OPENCHAMBER_TRY_CF_TUNNEL === 'true';
-  const envTunnelProvider = process.env.OPENCHAMBER_TUNNEL_PROVIDER || undefined;
-  const envTunnelMode = process.env.OPENCHAMBER_TUNNEL_MODE || undefined;
-  const envTunnelConfigRaw = process.env.OPENCHAMBER_TUNNEL_CONFIG;
+  const envCfTunnel = process.env.DTP_AGENT_TRY_CF_TUNNEL === 'true';
+  const envTunnelProvider = process.env.DTP_AGENT_TUNNEL_PROVIDER || undefined;
+  const envTunnelMode = process.env.DTP_AGENT_TUNNEL_MODE || undefined;
+  const envTunnelConfigRaw = process.env.DTP_AGENT_TUNNEL_CONFIG;
   const envTunnelConfig = typeof envTunnelConfigRaw === 'string'
     ? (envTunnelConfigRaw.trim().length > 0 ? envTunnelConfigRaw.trim() : null)
     : undefined;
-  const envTunnelToken = process.env.OPENCHAMBER_TUNNEL_TOKEN || undefined;
-  const envTunnelHostname = process.env.OPENCHAMBER_TUNNEL_HOSTNAME || undefined;
+  const envTunnelToken = process.env.DTP_AGENT_TUNNEL_TOKEN || undefined;
+  const envTunnelHostname = process.env.DTP_AGENT_TUNNEL_HOSTNAME || undefined;
 
   const options = {
     port: DEFAULT_PORT,
@@ -6551,7 +6551,7 @@ function setupProxy(app) {
       return upstreamPath;
     }
     try {
-      const parsed = new URL(upstreamPath, 'http://openchamber.local');
+      const parsed = new URL(upstreamPath, 'http://dtp-agent.local');
       const pathname = parsed.pathname || '/';
       if (pathname === '/session' || pathname.startsWith('/session/')) {
         return upstreamPath;
@@ -6951,7 +6951,7 @@ function setupProxy(app) {
           const globalPayload = globalRes.ok ? await globalRes.json().catch(() => []) : [];
           const globalSessions = Array.isArray(globalPayload) ? globalPayload : [];
 
-          const settingsPath = path.join(os.homedir(), '.config', 'openchamber', 'settings.json');
+          const settingsPath = path.join(os.homedir(), '.config', 'dtp-agent', 'settings.json');
           let projectDirs = [];
           try {
             const settingsRaw = fs.readFileSync(settingsPath, 'utf8');
@@ -7149,7 +7149,7 @@ async function main(options = {}) {
     exitOnShutdown = options.exitOnShutdown;
   }
 
-  console.log(`Starting OpenChamber on port ${port === 0 ? 'auto' : port}`);
+  console.log(`Starting DTP Agent on port ${port === 0 ? 'auto' : port}`);
 
   // Check macOS Say TTS availability once at startup
   let sayTTSCapability = { available: false, voices: [], reason: 'Not checked' };
@@ -7221,8 +7221,8 @@ async function main(options = {}) {
 
   app.get('/api/system/info', (req, res) => {
     res.json({
-      openchamberVersion: OPENCHAMBER_VERSION,
-      runtime: process.env.OPENCHAMBER_RUNTIME || 'web',
+      dtpAgentVersion: DTP_AGENT_VERSION,
+      runtime: process.env.DTP_AGENT_RUNTIME || 'web',
       pid: process.pid,
       startedAt: serverStartedAt,
     });
@@ -7244,7 +7244,7 @@ async function main(options = {}) {
       req.path.startsWith('/api/push') ||
       req.path.startsWith('/api/voice') ||
       req.path.startsWith('/api/tts') ||
-      req.path.startsWith('/api/openchamber/tunnel')
+      req.path.startsWith('/api/dtp-agent/tunnel')
     ) {
 
       express.json({ limit: '50mb' })(req, res, next);
@@ -7794,7 +7794,7 @@ async function main(options = {}) {
     });
   });
 
-  app.get('/api/openchamber/update-check', async (req, res) => {
+  app.get('/api/dtp-agent/update-check', async (req, res) => {
     try {
       const { checkForUpdates } = await import('./lib/package-manager.js');
       const parseString = (value) => (typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined);
@@ -7832,7 +7832,7 @@ async function main(options = {}) {
     }
   });
 
-  app.post('/api/openchamber/update-install', async (_req, res) => {
+  app.post('/api/dtp-agent/update-install', async (_req, res) => {
     try {
       const { spawn: spawnChild } = await import('child_process');
       const {
@@ -7885,7 +7885,7 @@ async function main(options = {}) {
 
       // Try to read stored instance options for restart
       const tmpDir = os.tmpdir();
-      const instanceFilePath = path.join(tmpDir, `openchamber-${currentPort}.json`);
+      const instanceFilePath = path.join(tmpDir, `dtp-agent-${currentPort}.json`);
       let storedOptions = { port: currentPort, daemon: true };
       try {
         const content = await fs.promises.readFile(instanceFilePath, 'utf8');
@@ -7903,7 +7903,7 @@ async function main(options = {}) {
       };
 
       // Build restart command using explicit runtime + CLI path.
-      // Avoids relying on `openchamber` being in PATH for service environments.
+      // Avoids relying on `dtp-agent` being in PATH for service environments.
       const cliPath = path.resolve(__dirname, '..', 'bin', 'cli.js');
       const restartParts = [
         isWindows ? quoteCmd(process.execPath) : quotePosix(process.execPath),
@@ -7914,7 +7914,7 @@ async function main(options = {}) {
         '--daemon',
       ];
       let restartCmdPrimary = restartParts.join(' ');
-      let restartCmdFallback = `openchamber serve --port ${storedOptions.port} --daemon`;
+      let restartCmdFallback = `dtp-agent serve --port ${storedOptions.port} --daemon`;
       if (storedOptions.uiPassword) {
         if (isWindows) {
           // Escape for cmd.exe quoted argument
@@ -7955,7 +7955,7 @@ async function main(options = {}) {
             timeout /t 2 /nobreak >nul
             ${updateCmd}
             if %ERRORLEVEL% EQU 0 (
-              echo Update successful, restarting OpenChamber...
+              echo Update successful, restarting DTP Agent...
               ${restartCmd}
             ) else (
               echo Update failed
@@ -7966,7 +7966,7 @@ async function main(options = {}) {
             sleep 2
             ${updateCmd}
             if [ $? -eq 0 ]; then
-              echo "Update successful, restarting OpenChamber..."
+              echo "Update successful, restarting DTP Agent..."
               ${restartCmd}
             else
               echo "Update failed"
@@ -7976,7 +7976,7 @@ async function main(options = {}) {
 
         // Spawn detached shell to run update after we exit.
         // Capture output to disk so restart failures are diagnosable.
-        const updateLogPath = path.join(OPENCHAMBER_DATA_DIR, 'update-install.log');
+        const updateLogPath = path.join(DTP_AGENT_DATA_DIR, 'update-install.log');
         let logFd = null;
         try {
           fs.mkdirSync(path.dirname(updateLogPath), { recursive: true });
@@ -8015,7 +8015,7 @@ async function main(options = {}) {
     }
   });
 
-  app.get('/api/openchamber/models-metadata', async (req, res) => {
+  app.get('/api/dtp-agent/models-metadata', async (req, res) => {
     const now = Date.now();
 
     if (cachedModelsMetadata && now - cachedModelsMetadataTimestamp < MODELS_METADATA_CACHE_TTL) {
@@ -8273,7 +8273,7 @@ async function main(options = {}) {
 
   // ── Tunnel API ─────────────────────────────────────────────────────
 
-  app.get('/api/openchamber/tunnel/check', async (req, res) => {
+  app.get('/api/dtp-agent/tunnel/check', async (req, res) => {
     try {
       const requestedProvider = typeof req?.query?.provider === 'string' && req.query.provider.trim().length > 0
         ? normalizeTunnelProvider(req.query.provider)
@@ -8376,15 +8376,15 @@ async function main(options = {}) {
       return res.status(500).json({ ok: false, error: 'Failed to run tunnel doctor' });
     }
   };
-  app.post('/api/openchamber/tunnel/doctor', handleTunnelDoctor);
-  app.get('/api/openchamber/tunnel/doctor', handleTunnelDoctor);
+  app.post('/api/dtp-agent/tunnel/doctor', handleTunnelDoctor);
+  app.get('/api/dtp-agent/tunnel/doctor', handleTunnelDoctor);
 
-  app.get('/api/openchamber/tunnel/providers', (_req, res) => {
+  app.get('/api/dtp-agent/tunnel/providers', (_req, res) => {
     const providers = tunnelProviderRegistry.listCapabilities();
     return res.json({ providers });
   });
 
-  app.get('/api/openchamber/tunnel/status', async (_req, res) => {
+  app.get('/api/dtp-agent/tunnel/status', async (_req, res) => {
     try {
       const settings = await readSettingsFromDiskMigrated();
       const normalizedMode = normalizeTunnelMode(settings?.tunnelMode);
@@ -8477,7 +8477,7 @@ async function main(options = {}) {
     }
   });
 
-  app.put('/api/openchamber/tunnel/managed-remote-token', async (req, res) => {
+  app.put('/api/dtp-agent/tunnel/managed-remote-token', async (req, res) => {
     try {
       // Token presets are currently Cloudflare-specific.
       const presetId = typeof req?.body?.presetId === 'string' ? req.body.presetId.trim() : '';
@@ -8503,7 +8503,7 @@ async function main(options = {}) {
     }
   });
 
-  app.post('/api/openchamber/tunnel/start', async (_req, res) => {
+  app.post('/api/dtp-agent/tunnel/start', async (_req, res) => {
     try {
       const settings = await readSettingsFromDiskMigrated();
       // Reject explicitly supplied unknown providers/modes early, before normalization converts them to defaults.
@@ -8640,7 +8640,7 @@ async function main(options = {}) {
     }
   });
 
-  app.post('/api/openchamber/tunnel/stop', (_req, res) => {
+  app.post('/api/dtp-agent/tunnel/stop', (_req, res) => {
     let revokedBootstrapCount = 0;
     let invalidatedSessionCount = 0;
     const activeTunnelId = tunnelAuthController.getActiveTunnelId();
@@ -8723,7 +8723,7 @@ async function main(options = {}) {
     req.on('error', cleanupClient);
 
     const heartbeatInterval = setInterval(() => {
-      writeSseEvent(res, { type: 'openchamber:heartbeat', timestamp: Date.now() });
+      writeSseEvent(res, { type: 'dtp-agent:heartbeat', timestamp: Date.now() });
     }, 15000);
 
     const decoder = new TextDecoder();
@@ -8758,7 +8758,7 @@ async function main(options = {}) {
         for (const activity of transitions) {
           if (setSessionActivityPhase(activity.sessionId, activity.phase)) {
             writeSseEvent(res, {
-              type: 'openchamber:session-activity',
+              type: 'dtp-agent:session-activity',
               properties: {
                 sessionId: activity.sessionId,
                 phase: activity.phase,
@@ -8866,7 +8866,7 @@ async function main(options = {}) {
     }
 
     const heartbeatInterval = setInterval(() => {
-      writeSseEvent(res, { type: 'openchamber:heartbeat', timestamp: Date.now() });
+      writeSseEvent(res, { type: 'dtp-agent:heartbeat', timestamp: Date.now() });
     }, 15000);
 
     const decoder = new TextDecoder();
@@ -8899,7 +8899,7 @@ async function main(options = {}) {
         for (const activity of transitions) {
           if (setSessionActivityPhase(activity.sessionId, activity.phase)) {
             writeSseEvent(res, {
-              type: 'openchamber:session-activity',
+              type: 'dtp-agent:session-activity',
               properties: {
                 sessionId: activity.sessionId,
                 phase: activity.phase,
@@ -10359,7 +10359,7 @@ async function main(options = {}) {
 
   // ================= GitHub OAuth (Device Flow) =================
 
-  // Note: scopes may be overridden via OPENCHAMBER_GITHUB_SCOPES or settings.json (see lib/github/auth.js).
+  // Note: scopes may be overridden via DTP_AGENT_GITHUB_SCOPES or settings.json (see lib/github/auth.js).
 
   let githubLibraries = null;
   const getGitHubLibraries = async () => {
@@ -10442,7 +10442,7 @@ async function main(options = {}) {
       const clientId = getGitHubClientId();
       if (!clientId) {
         return res.status(400).json({
-          error: 'GitHub OAuth client not configured. Set OPENCHAMBER_GITHUB_CLIENT_ID.',
+          error: 'GitHub OAuth client not configured. Set DTP_AGENT_GITHUB_CLIENT_ID.',
         });
       }
 
@@ -10474,7 +10474,7 @@ async function main(options = {}) {
       const clientId = getGitHubClientId();
       if (!clientId) {
         return res.status(400).json({
-          error: 'GitHub OAuth client not configured. Set OPENCHAMBER_GITHUB_CLIENT_ID.',
+          error: 'GitHub OAuth client not configured. Set DTP_AGENT_GITHUB_CLIENT_ID.',
         });
       }
 
@@ -12528,7 +12528,7 @@ async function main(options = {}) {
       // Worktrees are an optional feature. Avoid repeated 500s (and repeated client retries)
       // when the directory isn't a git repo or uses shell shorthand like "~/".
       console.warn('Failed to get worktrees, returning empty list:', error?.message || error);
-      res.setHeader('X-OpenChamber-Warning', 'git worktrees unavailable');
+      res.setHeader('X-DTP Agent-Warning', 'git worktrees unavailable');
       res.json([]);
     }
   });
@@ -12985,7 +12985,7 @@ async function main(options = {}) {
   const execJobs = new Map();
   const EXEC_JOB_TTL_MS = 30 * 60 * 1000;
   const COMMAND_TIMEOUT_MS = (() => {
-    const raw = Number(process.env.OPENCHAMBER_FS_EXEC_TIMEOUT_MS);
+    const raw = Number(process.env.DTP_AGENT_FS_EXEC_TIMEOUT_MS);
     if (Number.isFinite(raw) && raw > 0) return raw;
     // `bun install` (common worktree setup cmd) often takes >60s.
     return 5 * 60 * 1000;
@@ -13407,7 +13407,7 @@ async function main(options = {}) {
   const getTerminalShellCandidates = () => {
     if (process.platform === 'win32') {
       const windowsCandidates = [
-        process.env.OPENCHAMBER_TERMINAL_SHELL,
+        process.env.DTP_AGENT_TERMINAL_SHELL,
         process.env.SHELL,
         process.env.ComSpec,
         path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
@@ -13434,7 +13434,7 @@ async function main(options = {}) {
     }
 
     const unixCandidates = [
-      process.env.OPENCHAMBER_TERMINAL_SHELL,
+      process.env.DTP_AGENT_TERMINAL_SHELL,
       process.env.SHELL,
       '/bin/zsh',
       '/bin/bash',
@@ -14018,7 +14018,7 @@ async function main(options = {}) {
   void bootstrapOpenCodeAtStartup();
 
   const distPath = (() => {
-    const env = typeof process.env.OPENCHAMBER_DIST_DIR === 'string' ? process.env.OPENCHAMBER_DIST_DIR.trim() : '';
+    const env = typeof process.env.DTP_AGENT_DIST_DIR === 'string' ? process.env.DTP_AGENT_DIST_DIR.trim() : '';
     if (env) {
       return path.resolve(env);
     }
@@ -14275,8 +14275,8 @@ async function main(options = {}) {
   let activePort = port;
 
   const bindHost = host
-    || (typeof process.env.OPENCHAMBER_HOST === 'string' && process.env.OPENCHAMBER_HOST.trim().length > 0
-      ? process.env.OPENCHAMBER_HOST.trim()
+    || (typeof process.env.DTP_AGENT_HOST === 'string' && process.env.DTP_AGENT_HOST.trim().length > 0
+      ? process.env.DTP_AGENT_HOST.trim()
       : '127.0.0.1');
 
   await new Promise((resolve, reject) => {
@@ -14291,7 +14291,7 @@ async function main(options = {}) {
       activePort = typeof addressInfo === 'object' && addressInfo ? addressInfo.port : port;
 
       try {
-        process.send?.({ type: 'openchamber:ready', port: activePort });
+        process.send?.({ type: 'dtp-agent:ready', port: activePort });
       } catch {
         // ignore
       }
@@ -14299,7 +14299,7 @@ async function main(options = {}) {
       const displayHost = (bindHost === '0.0.0.0' || bindHost === '::' || bindHost === '[::]')
         ? 'localhost'
         : (bindHost.includes(':') ? `[${bindHost}]` : bindHost);
-      console.log(`OpenChamber server listening on ${bindHost}:${activePort}`);
+      console.log(`DTP Agent server listening on ${bindHost}:${activePort}`);
       console.log(`Health check: http://${displayHost}:${activePort}/health`);
       console.log(`Web interface: http://${displayHost}:${activePort}`);
 

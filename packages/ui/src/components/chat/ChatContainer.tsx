@@ -30,7 +30,7 @@ const EMPTY_MESSAGES: Array<{ info: Message; parts: Part[] }> = [];
 const EMPTY_PERMISSIONS: PermissionRequest[] = [];
 const EMPTY_QUESTIONS: QuestionRequest[] = [];
 const IDLE_SESSION_STATUS = { type: 'idle' as const };
-const SESSION_RESELECTED_EVENT = 'openchamber:session-reselected';
+const SESSION_RESELECTED_EVENT = 'dtp-agent:session-reselected';
 
 type HydratingToolSkeletonRow = {
     id: string;

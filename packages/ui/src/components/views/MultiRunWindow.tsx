@@ -58,7 +58,7 @@ export const MultiRunWindow: React.FC<MultiRunWindowProps> = ({
             </button>
           </div>
           <DialogPrimitive.Description id={descriptionId} className="sr-only">
-            OpenChamber Multi-Run window.
+            DTP Agent Multi-Run window.
           </DialogPrimitive.Description>
           <MultiRunLauncher
             initialPrompt={initialPrompt}

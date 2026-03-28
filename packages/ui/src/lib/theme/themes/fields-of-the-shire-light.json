@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "id": "openchamber-light",
+    "id": "dtp-agent-light",
     "name": "Fields of the Shire",
     "description": "Fields of the Shire theme - light variant",
-    "author": "OpenChamber",
+    "author": "DTP Agent",
     "version": "1.0.0",
     "variant": "light",
     "tags": ["light", "warm", "earthy", "brand"]

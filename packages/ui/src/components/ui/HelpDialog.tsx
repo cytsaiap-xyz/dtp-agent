@@ -223,7 +223,7 @@ export const HelpDialog: React.FC = () => {
             Keyboard Shortcuts
           </DialogTitle>
           <DialogDescription>
-            Use these keyboard shortcuts to navigate OpenChamber efficiently
+            Use these keyboard shortcuts to navigate DTP Agent efficiently
           </DialogDescription>
         </DialogHeader>
 

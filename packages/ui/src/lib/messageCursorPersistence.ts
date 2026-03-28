@@ -1,7 +1,7 @@
-const DB_NAME = 'openchamber-message-cursors';
+const DB_NAME = 'dtp-agent-message-cursors';
 const STORE_NAME = 'cursors';
 const DB_VERSION = 1;
-const FALLBACK_KEY = 'openchamber.messageCursors';
+const FALLBACK_KEY = 'dtp-agent.messageCursors';
 
 type CursorRecord = {
   messageId: string;

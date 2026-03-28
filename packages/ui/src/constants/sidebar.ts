@@ -64,8 +64,8 @@ export const SIDEBAR_SECTIONS: SidebarSectionConfig[] = [
     },
     {
         id: 'settings',
-        label: 'OpenChamber',
-        description: 'OpenChamber app settings: themes, fonts, and preferences.',
+        label: 'DTP Agent',
+        description: 'DTP Agent app settings: themes, fonts, and preferences.',
         icon: RiSettings3Line,
     },
 ];

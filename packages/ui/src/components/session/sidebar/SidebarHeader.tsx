@@ -19,7 +19,7 @@ import {
   RiStickyNoteLine,
 } from '@remixicon/react';
 import { ArrowsMerge } from '@/components/icons/ArrowsMerge';
-import type { ProjectRef } from '@/lib/openchamberConfig';
+import type { ProjectRef } from '@/lib/dtpAgentConfig';
 import { useSessionDisplayStore } from '@/stores/useSessionDisplayStore';
 import { ProjectNotesTodoPanel } from '../ProjectNotesTodoPanel';
 

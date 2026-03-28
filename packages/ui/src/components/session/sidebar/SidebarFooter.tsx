@@ -44,11 +44,11 @@ export function SidebarFooter({
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" onClick={onOpenAbout} className={footerButtonClassName} aria-label="About OpenChamber">
+              <button type="button" onClick={onOpenAbout} className={footerButtonClassName} aria-label="About DTP Agent">
                 <RiInformationLine className="h-4.5 w-4.5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}><p>About OpenChamber</p></TooltipContent>
+            <TooltipContent side="top" sideOffset={4}><p>About DTP Agent</p></TooltipContent>
           </Tooltip>
         </>
       ) : null}

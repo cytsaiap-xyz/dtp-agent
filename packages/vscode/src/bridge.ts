@@ -106,21 +106,21 @@ export interface BridgeContext {
   context?: vscode.ExtensionContext;
 }
 
-const SETTINGS_KEY = 'openchamber.settings';
+const SETTINGS_KEY = 'dtp-agent.settings';
 const CLIENT_RELOAD_DELAY_MS = 800;
 const MAX_FILE_ATTACH_SIZE_BYTES = 10 * 1024 * 1024;
 const execFileAsync = promisify(execFile);
 const gpgconfCandidates = ['gpgconf', '/opt/homebrew/bin/gpgconf', '/usr/local/bin/gpgconf'];
 
-const OPENCHAMBER_SHARED_SETTINGS_PATH = path.join(os.homedir(), '.config', 'openchamber', 'settings.json');
-const UPDATE_CHECK_URL = process.env.OPENCHAMBER_UPDATE_API_URL || 'https://api.openchamber.dev/v1/update/check';
+const DTP_AGENT_SHARED_SETTINGS_PATH = path.join(os.homedir(), '.config', 'dtp-agent', 'settings.json');
+const UPDATE_CHECK_URL = process.env.DTP_AGENT_UPDATE_API_URL || 'https://api.dtp-agent.dev/v1/update/check';
 
-const getOpenChamberConfigDir = (): string => {
+const getDTPAgentConfigDir = (): string => {
   if (process.platform === 'win32') {
     const appData = process.env.APPDATA;
-    if (appData) return path.join(appData, 'openchamber');
+    if (appData) return path.join(appData, 'dtp-agent');
   }
-  return path.join(os.homedir(), '.config', 'openchamber');
+  return path.join(os.homedir(), '.config', 'dtp-agent');
 };
 
 const sanitizeInstallScope = (scope: string): 'desktop-tauri' | 'vscode' | 'web' => {
@@ -129,7 +129,7 @@ const sanitizeInstallScope = (scope: string): 'desktop-tauri' | 'vscode' | 'web'
 };
 
 const getOrCreateInstallId = (scope: string): string => {
-  const configDir = getOpenChamberConfigDir();
+  const configDir = getDTPAgentConfigDir();
   const normalizedScope = sanitizeInstallScope(scope);
   const idPath = path.join(configDir, `install-id-${normalizedScope}`);
 
@@ -265,7 +265,7 @@ type ParsedDiffHunk = {
   newLines: string[];
 };
 
-const VIRTUAL_DIFF_SCHEME = 'openchamber-diff';
+const VIRTUAL_DIFF_SCHEME = 'dtp-agent-diff';
 const virtualDiffContents = new Map<string, string>();
 let virtualDiffCounter = 0;
 let virtualDiffProviderDisposable: vscode.Disposable | null = null;
@@ -512,7 +512,7 @@ const fetchOpenCodeSkillsFromApi = async (ctx: BridgeContext | undefined, workin
 
 const readSharedSettingsFromDisk = (): Record<string, unknown> => {
   try {
-    const raw = fs.readFileSync(OPENCHAMBER_SHARED_SETTINGS_PATH, 'utf8');
+    const raw = fs.readFileSync(DTP_AGENT_SHARED_SETTINGS_PATH, 'utf8');
     const parsed = JSON.parse(raw) as unknown;
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
@@ -525,11 +525,11 @@ const readSharedSettingsFromDisk = (): Record<string, unknown> => {
 
 const writeSharedSettingsToDisk = async (changes: Record<string, unknown>): Promise<void> => {
   try {
-    await fs.promises.mkdir(path.dirname(OPENCHAMBER_SHARED_SETTINGS_PATH), { recursive: true });
+    await fs.promises.mkdir(path.dirname(DTP_AGENT_SHARED_SETTINGS_PATH), { recursive: true });
     const current = readSharedSettingsFromDisk();
     const next: Record<string, unknown> = { ...current, ...changes };
     // Keep empty-string sentinel (""), so other runtimes can detect explicit clears.
-    await fs.promises.writeFile(OPENCHAMBER_SHARED_SETTINGS_PATH, JSON.stringify(next, null, 2), 'utf8');
+    await fs.promises.writeFile(DTP_AGENT_SHARED_SETTINGS_PATH, JSON.stringify(next, null, 2), 'utf8');
   } catch {
     // ignore
   }
@@ -1484,7 +1484,7 @@ const buildProxyJsonError = (status: number, error: string): ApiProxyResponsePay
 const tryHandleLocalFsProxy = async (method: string, requestPath: string): Promise<ApiProxyResponsePayload | null> => {
   let parsed: URL;
   try {
-    parsed = new URL(requestPath, 'https://openchamber.local');
+    parsed = new URL(requestPath, 'https://dtp-agent.local');
   } catch {
     return buildProxyJsonError(400, 'Invalid request path');
   }
@@ -1708,7 +1708,7 @@ export async function handleBridgeMessage(message: BridgeRequest, ctx?: BridgeCo
 
       case 'config:get': {
         const { key } = payload as { key: string };
-        const config = vscode.workspace.getConfiguration('openchamber');
+        const config = vscode.workspace.getConfiguration('dtp-agent');
         const value = config.get(key);
         return { id, type, success: true, data: { value } };
       }
@@ -2970,7 +2970,7 @@ export async function handleBridgeMessage(message: BridgeRequest, ctx?: BridgeCo
         }
       }
 
-      case 'api:openchamber:update-check': {
+      case 'api:dtp-agent:update-check': {
         try {
           const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
           const currentVersion = typeof body.currentVersion === 'string' && body.currentVersion.trim().length > 0
@@ -3741,8 +3741,8 @@ export async function handleBridgeMessage(message: BridgeRequest, ctx?: BridgeCo
         return { id, type, success: false, error: `Unsupported method: ${normalizedMethod}` };
       }
 
-      case 'api:git/ignore-openchamber': {
-        // LEGACY_WORKTREES: only needed for <project>/.openchamber era. Safe to remove after legacy support dropped.
+      case 'api:git/ignore-dtp-agent': {
+        // LEGACY_WORKTREES: only needed for <project>/.dtp-agent era. Safe to remove after legacy support dropped.
         // This is now a no-op since the function was removed with legacy worktree support.
         return { id, type, success: true, data: { success: true } };
       }

@@ -10,7 +10,7 @@ type ProbeResult = {
   summary: string;
 };
 
-type OpenChamberHealthSnapshot = {
+type DTPAgentHealthSnapshot = {
   openCodePort?: unknown;
   openCodeRunning?: unknown;
   openCodeSecureConnection?: unknown;
@@ -24,7 +24,7 @@ type OpenChamberHealthSnapshot = {
   bunBinaryResolved?: unknown;
 };
 
-type OpenChamberOpencodeResolution = {
+type DTPAgentOpencodeResolution = {
   configured?: unknown;
   resolved?: unknown;
   resolvedDir?: unknown;
@@ -124,7 +124,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const apiBase = origin ? `${origin.replace(/\/+$/, '')}/api/` : '';
 
-  const openChamberHealth: OpenChamberHealthSnapshot | null = await (async () => {
+  const dtpAgentHealth: DTPAgentHealthSnapshot | null = await (async () => {
     if (!origin) return null;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
@@ -137,7 +137,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
       if (!resp.ok) return null;
       const json = (await resp.json().catch(() => null)) as unknown;
       if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-      return json as OpenChamberHealthSnapshot;
+      return json as DTPAgentHealthSnapshot;
     } catch {
       return null;
     } finally {
@@ -145,8 +145,8 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
     }
   })();
 
-  const openChamberOpencodeResolutionResult: {
-    data: OpenChamberOpencodeResolution | null;
+  const dtpAgentOpencodeResolutionResult: {
+    data: DTPAgentOpencodeResolution | null;
     status: number | null;
     error: string | null;
   } = await (async () => {
@@ -178,7 +178,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
       if (!json || typeof json !== 'object' || Array.isArray(json)) {
         return { data: null, status: resp.status, error: `invalid json-shape content-type=${contentType}` };
       }
-      return { data: json as OpenChamberOpencodeResolution, status: resp.status, error: null };
+      return { data: json as DTPAgentOpencodeResolution, status: resp.status, error: null };
     } catch (error) {
       return {
         data: null,
@@ -224,26 +224,26 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
 
   const lines: string[] = [];
   lines.push(`Time: ${now.toISOString()}`);
-  lines.push(`OpenChamber version: ${appVersion}`);
+  lines.push(`DTP Agent version: ${appVersion}`);
   lines.push(`Runtime: ${origin || '(unknown)'} (api=${origin ? origin + '/api' : '(unknown)'})`);
   lines.push(`Event stream: ${eventStreamStatus}`);
   lines.push(`Directory: ${directory || '(none)'}`);
   lines.push(`Platform: ${platform}`);
 
-  const runtimeOpenCodePort = normalizePort(openChamberHealth?.openCodePort);
+  const runtimeOpenCodePort = normalizePort(dtpAgentHealth?.openCodePort);
   lines.push(`OpenCode runtime port: ${runtimeOpenCodePort ?? '(unknown)'}`);
-  if (typeof openChamberHealth?.openCodeRunning === 'boolean') {
-    lines.push(`OpenCode runtime running: ${openChamberHealth.openCodeRunning ? 'yes' : 'no'}`);
+  if (typeof dtpAgentHealth?.openCodeRunning === 'boolean') {
+    lines.push(`OpenCode runtime running: ${dtpAgentHealth.openCodeRunning ? 'yes' : 'no'}`);
   }
-  if (typeof openChamberHealth?.openCodeSecureConnection === 'boolean') {
-    lines.push(`Secure OpenCode connection: ${openChamberHealth.openCodeSecureConnection ? 'true' : 'false'}`);
+  if (typeof dtpAgentHealth?.openCodeSecureConnection === 'boolean') {
+    lines.push(`Secure OpenCode connection: ${dtpAgentHealth.openCodeSecureConnection ? 'true' : 'false'}`);
   }
-  if (typeof openChamberHealth?.openCodeAuthSource === 'string' && openChamberHealth.openCodeAuthSource.trim()) {
-    lines.push(`OpenCode auth source: ${openChamberHealth.openCodeAuthSource}`);
+  if (typeof dtpAgentHealth?.openCodeAuthSource === 'string' && dtpAgentHealth.openCodeAuthSource.trim()) {
+    lines.push(`OpenCode auth source: ${dtpAgentHealth.openCodeAuthSource}`);
   }
 
   if (typeof window !== 'undefined') {
-    const injected = (window as unknown as { __OPENCHAMBER_MACOS_MAJOR__?: unknown }).__OPENCHAMBER_MACOS_MAJOR__;
+    const injected = (window as unknown as { __DTP_AGENT_MACOS_MAJOR__?: unknown }).__DTP_AGENT_MACOS_MAJOR__;
     if (typeof injected === 'number' && Number.isFinite(injected) && injected > 0) {
       lines.push(`macOS major: ${injected}`);
     }
@@ -254,42 +254,42 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
     lines.push('');
     lines.push('OpenCode CLI resolution:');
 
-    const openChamberOpencodeResolution = openChamberOpencodeResolutionResult.data;
+    const dtpAgentOpencodeResolution = dtpAgentOpencodeResolutionResult.data;
     const configured =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.configured === 'string'
-        ? openChamberOpencodeResolution.configured
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.configured === 'string'
+        ? dtpAgentOpencodeResolution.configured
         : null;
     const resolved =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.resolved === 'string'
-        ? openChamberOpencodeResolution.resolved
-        : (openChamberHealth && typeof openChamberHealth.opencodeBinaryResolved === 'string' ? openChamberHealth.opencodeBinaryResolved : '');
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.resolved === 'string'
+        ? dtpAgentOpencodeResolution.resolved
+        : (dtpAgentHealth && typeof dtpAgentHealth.opencodeBinaryResolved === 'string' ? dtpAgentHealth.opencodeBinaryResolved : '');
     const resolvedDir =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.resolvedDir === 'string'
-        ? openChamberOpencodeResolution.resolvedDir
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.resolvedDir === 'string'
+        ? dtpAgentOpencodeResolution.resolvedDir
         : '';
     const source =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.source === 'string'
-        ? openChamberOpencodeResolution.source
-        : (openChamberHealth && typeof openChamberHealth.opencodeBinarySource === 'string' ? openChamberHealth.opencodeBinarySource : '');
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.source === 'string'
+        ? dtpAgentOpencodeResolution.source
+        : (dtpAgentHealth && typeof dtpAgentHealth.opencodeBinarySource === 'string' ? dtpAgentHealth.opencodeBinarySource : '');
     const shim =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.shim === 'string'
-        ? openChamberOpencodeResolution.shim
-        : (openChamberHealth && typeof openChamberHealth.opencodeShimInterpreter === 'string' ? openChamberHealth.opencodeShimInterpreter : '');
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.shim === 'string'
+        ? dtpAgentOpencodeResolution.shim
+        : (dtpAgentHealth && typeof dtpAgentHealth.opencodeShimInterpreter === 'string' ? dtpAgentHealth.opencodeShimInterpreter : '');
     const node =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.node === 'string'
-        ? openChamberOpencodeResolution.node
-        : (openChamberHealth && typeof openChamberHealth.nodeBinaryResolved === 'string' ? openChamberHealth.nodeBinaryResolved : '');
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.node === 'string'
+        ? dtpAgentOpencodeResolution.node
+        : (dtpAgentHealth && typeof dtpAgentHealth.nodeBinaryResolved === 'string' ? dtpAgentHealth.nodeBinaryResolved : '');
     const bun =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.bun === 'string'
-        ? openChamberOpencodeResolution.bun
-        : (openChamberHealth && typeof openChamberHealth.bunBinaryResolved === 'string' ? openChamberHealth.bunBinaryResolved : '');
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.bun === 'string'
+        ? dtpAgentOpencodeResolution.bun
+        : (dtpAgentHealth && typeof dtpAgentHealth.bunBinaryResolved === 'string' ? dtpAgentHealth.bunBinaryResolved : '');
     const detectedNow =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.detectedNow === 'string'
-        ? openChamberOpencodeResolution.detectedNow
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.detectedNow === 'string'
+        ? dtpAgentOpencodeResolution.detectedNow
         : '';
     const detectedSourceNow =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.detectedSourceNow === 'string'
-        ? openChamberOpencodeResolution.detectedSourceNow
+      dtpAgentOpencodeResolution && typeof dtpAgentOpencodeResolution.detectedSourceNow === 'string'
+        ? dtpAgentOpencodeResolution.detectedSourceNow
         : '';
 
     if (configured !== null) {
@@ -311,8 +311,8 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
     lines.push(`- shim: ${shim || '(n/a)'}`);
     lines.push(`- node: ${node || '(n/a)'}`);
     lines.push(`- bun: ${bun || '(n/a)'}`);
-    if (!openChamberOpencodeResolution && openChamberOpencodeResolutionResult.error) {
-      lines.push(`- resolution-endpoint: ${openChamberOpencodeResolutionResult.error}`);
+    if (!dtpAgentOpencodeResolution && dtpAgentOpencodeResolutionResult.error) {
+      lines.push(`- resolution-endpoint: ${dtpAgentOpencodeResolutionResult.error}`);
     }
   }
 

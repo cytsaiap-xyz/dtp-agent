@@ -84,7 +84,7 @@ export const useSessionActions = (args: Args) => {
       if (sessionId === args.currentSessionId) {
         if (args.allowReselect) {
           if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent<string>('openchamber:session-reselected', {
+            window.dispatchEvent(new CustomEvent<string>('dtp-agent:session-reselected', {
               detail: sessionId,
             }));
           }

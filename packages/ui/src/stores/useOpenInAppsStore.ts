@@ -190,11 +190,11 @@ export const useOpenInAppsStore = create<OpenInAppsState>()((set, get) => ({
       applyInstalledApps(detail);
     };
 
-    window.addEventListener('openchamber:settings-synced', settingsHandler);
-    window.addEventListener('openchamber:app-ready', appReadyHandler);
-    window.addEventListener('openchamber:installed-apps-updated', updateHandler);
+    window.addEventListener('dtp-agent:settings-synced', settingsHandler);
+    window.addEventListener('dtp-agent:app-ready', appReadyHandler);
+    window.addEventListener('dtp-agent:installed-apps-updated', updateHandler);
 
-    const appReady = (window as unknown as { __openchamberAppReady?: boolean }).__openchamberAppReady;
+    const appReady = (window as unknown as { __dtpAgentAppReady?: boolean }).__dtpAgentAppReady;
     if (appReady) {
       void loadInstalledApps();
     }

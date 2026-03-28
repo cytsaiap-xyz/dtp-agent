@@ -69,9 +69,9 @@ const phaseLabel = (phase?: string): string => {
     case 'remote_probe':
       return 'Probing remote';
     case 'installing':
-      return 'Installing OpenChamber';
+      return 'Installing DTP Agent';
     case 'updating':
-      return 'Updating OpenChamber';
+      return 'Updating DTP Agent';
     case 'server_detecting':
       return 'Detecting server';
     case 'server_starting':
@@ -242,11 +242,11 @@ const normalizeForSave = (instance: DesktopSshInstance): DesktopSshInstance => {
           ? Math.max(1, Math.min(65535, Math.round(instance.localForward.preferredLocalPort)))
           : undefined,
     },
-    remoteOpenchamber: {
-      ...instance.remoteOpenchamber,
+    remoteDtpAgent: {
+      ...instance.remoteDtpAgent,
       preferredPort:
-        typeof instance.remoteOpenchamber.preferredPort === 'number'
-          ? Math.max(1, Math.min(65535, Math.round(instance.remoteOpenchamber.preferredPort)))
+        typeof instance.remoteDtpAgent.preferredPort === 'number'
+          ? Math.max(1, Math.min(65535, Math.round(instance.remoteDtpAgent.preferredPort)))
           : undefined,
     },
     portForwards: forwards,
@@ -371,14 +371,14 @@ export const RemoteInstancesPage: React.FC = () => {
     }
 
     if (
-      normalized.auth.openchamberPassword?.enabled &&
-      normalized.auth.openchamberPassword.value?.trim() &&
-      normalized.auth.openchamberPassword.store !== 'settings'
+      normalized.auth.dtpAgentPassword?.enabled &&
+      normalized.auth.dtpAgentPassword.value?.trim() &&
+      normalized.auth.dtpAgentPassword.store !== 'settings'
     ) {
-      const store = window.confirm('Store OpenChamber UI password in settings.json as plaintext?');
-      normalized.auth.openchamberPassword.store = store ? 'settings' : 'never';
+      const store = window.confirm('Store DTP Agent UI password in settings.json as plaintext?');
+      normalized.auth.dtpAgentPassword.store = store ? 'settings' : 'never';
       if (!store) {
-        normalized.auth.openchamberPassword.value = undefined;
+        normalized.auth.dtpAgentPassword.value = undefined;
       }
     }
 
@@ -644,7 +644,7 @@ export const RemoteInstancesPage: React.FC = () => {
         <div className="mb-8">
           <div className="mb-1 px-1 space-y-0.5">
             <h3 className="typography-ui-header font-medium text-foreground">Remote Instances</h3>
-            <p className="typography-meta text-muted-foreground">Manage SSH-backed OpenChamber instances.</p>
+            <p className="typography-meta text-muted-foreground">Manage SSH-backed DTP Agent instances.</p>
           </div>
           <section className="px-2 pb-2 pt-0 space-y-3">
             <p className="typography-meta text-muted-foreground">Select an instance from the sidebar or import one from SSH config.</p>
@@ -730,7 +730,7 @@ export const RemoteInstancesPage: React.FC = () => {
     );
   }
 
-  const isManagedMode = draft.remoteOpenchamber.mode === 'managed';
+  const isManagedMode = draft.remoteDtpAgent.mode === 'managed';
   const instanceTitle = draft.nickname?.trim() || draft.sshParsed?.destination || draft.id;
 
   return (
@@ -876,23 +876,23 @@ export const RemoteInstancesPage: React.FC = () => {
       <div className="mb-8 border-t border-[var(--surface-subtle)] pt-8">
         <div className="mb-1 px-1 space-y-0.5">
           <h3 className="typography-ui-header font-medium text-foreground">Remote server</h3>
-          <p className="typography-meta text-muted-foreground">How OpenChamber is discovered or started on the remote machine.</p>
+          <p className="typography-meta text-muted-foreground">How DTP Agent is discovered or started on the remote machine.</p>
         </div>
         <section className="px-2 pb-2 pt-0 space-y-3">
           <div className="flex flex-col gap-1.5 py-1.5 md:flex-row md:items-center md:gap-8">
             <div className="w-56 shrink-0">
               <HintLabel
                 label="Mode"
-                hint="Managed installs/updates and starts OpenChamber remotely. External assumes it is already running."
+                hint="Managed installs/updates and starts DTP Agent remotely. External assumes it is already running."
               />
             </div>
             <Select
-              value={draft.remoteOpenchamber.mode}
+              value={draft.remoteDtpAgent.mode}
               onValueChange={(value) =>
                 updateDraft((current) => ({
                   ...current,
-                  remoteOpenchamber: {
-                    ...current.remoteOpenchamber,
+                  remoteDtpAgent: {
+                    ...current.remoteDtpAgent,
                     mode: value === 'external' ? 'external' : 'managed',
                   },
                 }))
@@ -912,7 +912,7 @@ export const RemoteInstancesPage: React.FC = () => {
             <div className="w-56 shrink-0">
               <HintLabel
                 label="Preferred remote port"
-                hint="Port OpenChamber should use on the remote host. Leave empty to let the runtime choose."
+                hint="Port DTP Agent should use on the remote host. Leave empty to let the runtime choose."
               />
             </div>
             <NumberInput
@@ -921,12 +921,12 @@ export const RemoteInstancesPage: React.FC = () => {
               max={65535}
               step={1}
               className="w-20 tabular-nums"
-              value={draft.remoteOpenchamber.preferredPort}
+              value={draft.remoteDtpAgent.preferredPort}
               onValueChange={(next) => {
                 updateDraft((current) => ({
                   ...current,
-                  remoteOpenchamber: {
-                    ...current.remoteOpenchamber,
+                  remoteDtpAgent: {
+                    ...current.remoteDtpAgent,
                     preferredPort: Number.isFinite(next) && next > 0 ? next : undefined,
                   },
                 }));
@@ -934,8 +934,8 @@ export const RemoteInstancesPage: React.FC = () => {
               onClear={() => {
                 updateDraft((current) => ({
                   ...current,
-                  remoteOpenchamber: {
-                    ...current.remoteOpenchamber,
+                  remoteDtpAgent: {
+                    ...current.remoteDtpAgent,
                     preferredPort: undefined,
                   },
                 }));
@@ -949,16 +949,16 @@ export const RemoteInstancesPage: React.FC = () => {
               <div className="w-56 shrink-0">
                 <HintLabel
                   label="Install method"
-                  hint="How OpenChamber gets installed/updated remotely when mode is Managed."
+                  hint="How DTP Agent gets installed/updated remotely when mode is Managed."
                 />
               </div>
               <Select
-                value={draft.remoteOpenchamber.installMethod}
+                value={draft.remoteDtpAgent.installMethod}
                 onValueChange={(value) =>
                   updateDraft((current) => ({
                     ...current,
-                    remoteOpenchamber: {
-                      ...current.remoteOpenchamber,
+                    remoteDtpAgent: {
+                      ...current.remoteDtpAgent,
                       installMethod:
                         value === 'npm' || value === 'download_release' || value === 'upload_bundle'
                           ? value
@@ -985,17 +985,17 @@ export const RemoteInstancesPage: React.FC = () => {
               <div className="w-56 shrink-0">
                 <HintLabel
                   label="Keep server running"
-                  hint="If enabled, OpenChamber daemon is left running remotely when you disconnect."
+                  hint="If enabled, DTP Agent daemon is left running remotely when you disconnect."
                 />
               </div>
               <div className="flex w-full items-center gap-2 md:max-w-xs">
                 <Switch
-                  checked={draft.remoteOpenchamber.keepRunning}
+                  checked={draft.remoteDtpAgent.keepRunning}
                   onCheckedChange={(checked) =>
                     updateDraft((current) => ({
                       ...current,
-                      remoteOpenchamber: {
-                        ...current.remoteOpenchamber,
+                      remoteDtpAgent: {
+                        ...current.remoteDtpAgent,
                         keepRunning: checked,
                       },
                     }))
@@ -1010,7 +1010,7 @@ export const RemoteInstancesPage: React.FC = () => {
       <div className="mb-8 border-t border-[var(--surface-subtle)] pt-8">
         <div className="mb-1 px-1 space-y-0.5">
           <h3 className="typography-ui-header font-medium text-foreground">Main tunnel</h3>
-          <p className="typography-meta text-muted-foreground">Primary local URL that points to the remote OpenChamber server.</p>
+          <p className="typography-meta text-muted-foreground">Primary local URL that points to the remote DTP Agent server.</p>
         </div>
         <section className="px-2 pb-2 pt-0 space-y-3">
           <div className="flex flex-col gap-1.5 py-1.5 md:flex-row md:items-center md:gap-8">
@@ -1053,7 +1053,7 @@ export const RemoteInstancesPage: React.FC = () => {
             <div className="w-56 shrink-0">
               <HintLabel
                 label="Preferred local port"
-                hint="Preferred local port for the main OpenChamber tunnel. Leave empty for auto-select."
+                hint="Preferred local port for the main DTP Agent tunnel. Leave empty for auto-select."
               />
             </div>
             <div className="flex w-full items-center gap-2 md:max-w-sm">
@@ -1137,20 +1137,20 @@ export const RemoteInstancesPage: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1.5 py-1.5 md:flex-row md:items-center md:gap-8">
-            <span className="typography-ui-label text-foreground w-56 shrink-0">OpenChamber UI password (optional)</span>
+            <span className="typography-ui-label text-foreground w-56 shrink-0">DTP Agent UI password (optional)</span>
             <Input
               className="h-7 md:max-w-sm"
               type="password"
-              value={draft.auth.openchamberPassword?.value || ''}
+              value={draft.auth.dtpAgentPassword?.value || ''}
               onChange={(event) =>
                 updateDraft((current) => ({
                   ...current,
                   auth: {
                     ...current.auth,
-                    openchamberPassword: {
+                    dtpAgentPassword: {
                       enabled: event.target.value.trim().length > 0,
                       value: event.target.value,
-                      store: current.auth.openchamberPassword?.store || 'never',
+                      store: current.auth.dtpAgentPassword?.store || 'never',
                     },
                   },
                 }))
@@ -1164,7 +1164,7 @@ export const RemoteInstancesPage: React.FC = () => {
       <div className="mb-8 border-t border-[var(--surface-subtle)] pt-8">
         <div className="mb-1 px-1 space-y-0.5">
           <h3 className="typography-ui-header font-medium text-foreground">Port Forwards</h3>
-          <p className="typography-meta text-muted-foreground">Optional extra SSH forwards in addition to the primary OpenChamber tunnel.</p>
+          <p className="typography-meta text-muted-foreground">Optional extra SSH forwards in addition to the primary DTP Agent tunnel.</p>
         </div>
         <section className="px-2 pb-2 pt-0 space-y-2">
           {draft.portForwards.length === 0 ? (

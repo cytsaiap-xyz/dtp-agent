@@ -283,7 +283,7 @@ function App({ apis }: AppProps) {
       }
 
       const data = event.data as { type?: unknown; payload?: EmbeddedVisibilityPayload };
-      if (data?.type !== 'openchamber:embedded-visibility') {
+      if (data?.type !== 'dtp-agent:embedded-visibility') {
         return;
       }
 
@@ -291,16 +291,16 @@ function App({ apis }: AppProps) {
     };
 
     const scopedWindow = window as unknown as {
-      __openchamberSetEmbeddedVisibility?: (payload?: EmbeddedVisibilityPayload) => void;
+      __dtpAgentSetEmbeddedVisibility?: (payload?: EmbeddedVisibilityPayload) => void;
     };
 
-    scopedWindow.__openchamberSetEmbeddedVisibility = applyVisibility;
+    scopedWindow.__dtpAgentSetEmbeddedVisibility = applyVisibility;
     window.addEventListener('message', handleMessage);
 
     return () => {
       window.removeEventListener('message', handleMessage);
-      if (scopedWindow.__openchamberSetEmbeddedVisibility === applyVisibility) {
-        delete scopedWindow.__openchamberSetEmbeddedVisibility;
+      if (scopedWindow.__dtpAgentSetEmbeddedVisibility === applyVisibility) {
+        delete scopedWindow.__dtpAgentSetEmbeddedVisibility;
       }
     };
   }, [embeddedSessionChat]);
@@ -361,8 +361,8 @@ function App({ apis }: AppProps) {
     if (!isInitialized || isSwitchingDirectory) return;
     if (appReadyDispatchedRef.current) return;
     appReadyDispatchedRef.current = true;
-    (window as unknown as { __openchamberAppReady?: boolean }).__openchamberAppReady = true;
-    window.dispatchEvent(new Event('openchamber:app-ready'));
+    (window as unknown as { __dtpAgentAppReady?: boolean }).__dtpAgentAppReady = true;
+    window.dispatchEvent(new Event('dtp-agent:app-ready'));
   }, [isInitialized, isSwitchingDirectory]);
 
   useEventStream({ enabled: embeddedBackgroundWorkEnabled });
@@ -494,7 +494,7 @@ function App({ apis }: AppProps) {
   if (isVSCodeRuntime) {
     // Check if this is the Agent Manager panel
     const panelType = typeof window !== 'undefined' 
-      ? (window as { __OPENCHAMBER_PANEL_TYPE__?: 'chat' | 'agentManager' }).__OPENCHAMBER_PANEL_TYPE__ 
+      ? (window as { __DTP_AGENT_PANEL_TYPE__?: 'chat' | 'agentManager' }).__DTP_AGENT_PANEL_TYPE__ 
       : 'chat';
     
     if (panelType === 'agentManager') {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { OpenChamberLogo } from '@/components/ui/OpenChamberLogo';
+import { DTPAgentLogo } from '@/components/ui/DTPAgentLogo';
 import { TextLoop } from '@/components/ui/TextLoop';
 import { useThemeSystem } from '@/contexts/useThemeSystem';
 
@@ -30,7 +30,7 @@ const ChatEmptyState: React.FC = () => {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-full w-full gap-6">
-            <OpenChamberLogo width={140} height={140} className="opacity-20" isAnimated />
+            <DTPAgentLogo width={140} height={140} className="opacity-20" isAnimated />
             <TextLoop
                 className="text-body-md"
                 interval={4}

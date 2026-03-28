@@ -34,7 +34,7 @@ import type {
   GitRemote,
   GitRebaseResult,
   GitMergeResult,
-} from '@openchamber/ui/lib/api/types';
+} from '@dtp-agent/ui/lib/api/types';
 
 export const createVSCodeGitAPI = (): GitAPI => ({
   checkIsGitRepository: async (directory: string): Promise<boolean> => {

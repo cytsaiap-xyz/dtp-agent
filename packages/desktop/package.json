@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/desktop",
+  "name": "@dtp-agent/desktop",
   "version": "1.9.1",
   "private": true,
   "type": "module",

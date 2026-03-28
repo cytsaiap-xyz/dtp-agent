@@ -62,12 +62,12 @@ const resolveDesktopBaseUrl = (): string | null => {
     return null;
   }
   const desktopServer = (window as typeof window & {
-    __OPENCHAMBER_DESKTOP_SERVER__?: { origin: string; apiPrefix?: string };
-    __OPENCHAMBER_RUNTIME_APIS__?: RuntimeAPIs;
-  }).__OPENCHAMBER_DESKTOP_SERVER__;
+    __DTP_AGENT_DESKTOP_SERVER__?: { origin: string; apiPrefix?: string };
+    __DTP_AGENT_RUNTIME_APIS__?: RuntimeAPIs;
+  }).__DTP_AGENT_DESKTOP_SERVER__;
 
   const isDesktop = Boolean(
-    (window as typeof window & { __OPENCHAMBER_RUNTIME_APIS__?: RuntimeAPIs }).__OPENCHAMBER_RUNTIME_APIS__?.runtime?.isDesktop
+    (window as typeof window & { __DTP_AGENT_RUNTIME_APIS__?: RuntimeAPIs }).__DTP_AGENT_RUNTIME_APIS__?.runtime?.isDesktop
   );
 
   if (!desktopServer || !isDesktop) {
@@ -136,7 +136,7 @@ const getDesktopFilesApi = (): FilesAPI | null => {
   if (typeof window === "undefined") {
     return null;
   }
-  const apis = (window as typeof window & { __OPENCHAMBER_RUNTIME_APIS__?: RuntimeAPIs }).__OPENCHAMBER_RUNTIME_APIS__;
+  const apis = (window as typeof window & { __DTP_AGENT_RUNTIME_APIS__?: RuntimeAPIs }).__DTP_AGENT_RUNTIME_APIS__;
   if (apis && apis.runtime?.isDesktop && apis.files) {
     return apis.files;
   }
@@ -1412,7 +1412,7 @@ class OpencodeService {
       return `session.status:${event.directory}:${sessionId}`;
     }
 
-    if (eventType === 'openchamber:session-status') {
+    if (eventType === 'dtp-agent:session-status') {
       const sessionId = typeof properties?.sessionId === 'string'
         ? properties.sessionId
         : typeof properties?.sessionID === 'string'
@@ -1421,7 +1421,7 @@ class OpencodeService {
       if (!sessionId) {
         return null;
       }
-      return `openchamber:session-status:${sessionId}`;
+      return `dtp-agent:session-status:${sessionId}`;
     }
 
     if (eventType === 'message.part.updated') {
@@ -1989,7 +1989,7 @@ class OpencodeService {
 
       const healthData = await response.json();
 
-      // Check if the upstream API is ready (not just OpenChamber server)
+      // Check if the upstream API is ready (not just DTP Agent server)
       if (healthData.isOpenCodeReady === false) {
         return false;
       }

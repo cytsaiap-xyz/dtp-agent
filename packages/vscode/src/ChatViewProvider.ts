@@ -8,7 +8,7 @@ import { openSseProxy } from './sseProxy';
 import { resolveWebviewDevServerUrl } from './webviewDevServer';
 
 export class ChatViewProvider implements vscode.WebviewViewProvider {
-  public static readonly viewType = 'openchamber.chatView';
+  public static readonly viewType = 'dtp-agent.chatView';
 
   private _view?: vscode.WebviewView;
 
@@ -75,7 +75,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       webviewView.webview.postMessage(response);
 
       if (message.type === 'api:config/settings:save' && response.success) {
-        void vscode.commands.executeCommand('openchamber.internal.settingsSynced', response.data);
+        void vscode.commands.executeCommand('dtp-agent.internal.settingsSynced', response.data);
       }
     });
   }

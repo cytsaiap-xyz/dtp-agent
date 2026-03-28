@@ -654,7 +654,7 @@ export const useEventStream = (options?: { enabled?: boolean }) => {
       }
     }
 
-    window.dispatchEvent(new CustomEvent('openchamber:git-refresh-hint', {
+    window.dispatchEvent(new CustomEvent('dtp-agent:git-refresh-hint', {
       detail: {
         directory: params.directory,
         sessionId: params.sessionId,
@@ -1122,18 +1122,18 @@ export const useEventStream = (options?: { enabled?: boolean }) => {
         }
         break;
 
-      case 'openchamber:session-activity':
+      case 'dtp-agent:session-activity':
         {
           const sessionId = readStringProp(props, ['sessionId', 'sessionID']);
           const phase = typeof props.phase === 'string' ? props.phase : null;
           if (sessionId && (phase === 'idle' || phase === 'busy' || phase === 'cooldown')) {
-            updateSessionActivityPhase(sessionId, phase, 'sse:openchamber:session-activity');
+            updateSessionActivityPhase(sessionId, phase, 'sse:dtp-agent:session-activity');
             requestSessionMetadataRefresh(sessionId, typeof props.directory === 'string' ? props.directory : null);
           }
         }
         break;
 
-      case 'openchamber:session-status':
+      case 'dtp-agent:session-status':
         {
           const sessionId = readStringProp(props, ['sessionId', 'sessionID']);
           const status = typeof props.status === 'string' ? props.status : null;
@@ -1143,8 +1143,8 @@ export const useEventStream = (options?: { enabled?: boolean }) => {
           if (sessionId && status) {
             // Update session status
             if (status === 'busy') {
-              updateSessionStatus(sessionId, { type: 'busy' }, 'sse:openchamber:session-status');
-              updateSessionActivityPhase(sessionId, 'busy', 'sse:openchamber:session-status', { syncStatus: false });
+              updateSessionStatus(sessionId, { type: 'busy' }, 'sse:dtp-agent:session-status');
+              updateSessionActivityPhase(sessionId, 'busy', 'sse:dtp-agent:session-status', { syncStatus: false });
             } else if (status === 'retry') {
               const metadata = (typeof props.metadata === 'object' && props.metadata !== null) ? props.metadata as Record<string, unknown> : {};
               updateSessionStatus(sessionId, {
@@ -1152,13 +1152,13 @@ export const useEventStream = (options?: { enabled?: boolean }) => {
                 attempt: typeof metadata.attempt === 'number' ? metadata.attempt : undefined,
                 message: typeof metadata.message === 'string' ? metadata.message : undefined,
                 next: typeof metadata.next === 'number' ? metadata.next : undefined,
-              }, 'sse:openchamber:session-status');
-              updateSessionActivityPhase(sessionId, 'busy', 'sse:openchamber:session-status', { syncStatus: false });
+              }, 'sse:dtp-agent:session-status');
+              updateSessionActivityPhase(sessionId, 'busy', 'sse:dtp-agent:session-status', { syncStatus: false });
             } else {
-              updateSessionStatus(sessionId, { type: 'idle' }, 'sse:openchamber:session-status');
-              updateSessionActivityPhase(sessionId, 'idle', 'sse:openchamber:session-status', { syncStatus: false });
+              updateSessionStatus(sessionId, { type: 'idle' }, 'sse:dtp-agent:session-status');
+              updateSessionActivityPhase(sessionId, 'idle', 'sse:dtp-agent:session-status', { syncStatus: false });
               if (needsAttention) {
-                repairSessionDerivedState('openchamber.session-status_attention_idle', { refreshActivity: false });
+                repairSessionDerivedState('dtp-agent.session-status_attention_idle', { refreshActivity: false });
               }
             }
 
@@ -2110,7 +2110,7 @@ export const useEventStream = (options?: { enabled?: boolean }) => {
         break;
       }
 
-      case 'openchamber:notification': {
+      case 'dtp-agent:notification': {
         serverNotificationEventSeenRef.current = true;
         const title = typeof (props as { title?: unknown }).title === 'string' ? (props as { title: string }).title : '';
         const body = typeof (props as { body?: unknown }).body === 'string' ? (props as { body: string }).body : '';

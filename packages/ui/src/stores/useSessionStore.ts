@@ -770,7 +770,7 @@ export const useSessionStore = create<SessionStore>()(
                         try {
                             useSessionManagementStore
                                 .getState()
-                                .initializeNewOpenChamberSession(created.id, configState.agents);
+                                .initializeNewDTPAgentSession(created.id, configState.agents);
                         } catch {
                             // ignored
                         }
@@ -958,9 +958,9 @@ export const useSessionStore = create<SessionStore>()(
                     const messages = useMessageStore.getState().messages;
                     return useContextStore.getState().analyzeAndSaveExternalSessionChoices(sessionId, agents, messages);
                 },
-                isOpenChamberCreatedSession: (sessionId: string) => useSessionManagementStore.getState().isOpenChamberCreatedSession(sessionId),
-                markSessionAsOpenChamberCreated: (sessionId: string) => useSessionManagementStore.getState().markSessionAsOpenChamberCreated(sessionId),
-                initializeNewOpenChamberSession: (sessionId: string, agents: Record<string, unknown>[]) => useSessionManagementStore.getState().initializeNewOpenChamberSession(sessionId, agents),
+                isDTPAgentCreatedSession: (sessionId: string) => useSessionManagementStore.getState().isDTPAgentCreatedSession(sessionId),
+                markSessionAsDTPAgentCreated: (sessionId: string) => useSessionManagementStore.getState().markSessionAsDTPAgentCreated(sessionId),
+                initializeNewDTPAgentSession: (sessionId: string, agents: Record<string, unknown>[]) => useSessionManagementStore.getState().initializeNewDTPAgentSession(sessionId, agents),
                 setWorktreeMetadata: (sessionId: string, metadata) => useSessionManagementStore.getState().setWorktreeMetadata(sessionId, metadata),
                 setSessionDirectory: (sessionId: string, directory: string | null) => useSessionManagementStore.getState().setSessionDirectory(sessionId, directory),
                 getWorktreeMetadata: (sessionId: string) => useSessionManagementStore.getState().getWorktreeMetadata(sessionId),

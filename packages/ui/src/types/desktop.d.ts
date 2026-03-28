@@ -1,8 +1,8 @@
 declare global {
   interface Window {
-    __OPENCHAMBER_HOME__?: string;
-    __OPENCHAMBER_MACOS_MAJOR__?: number;
-    __OPENCHAMBER_LOCAL_ORIGIN__?: string;
+    __DTP_AGENT_HOME__?: string;
+    __DTP_AGENT_MACOS_MAJOR__?: number;
+    __DTP_AGENT_LOCAL_ORIGIN__?: string;
   }
 }
 

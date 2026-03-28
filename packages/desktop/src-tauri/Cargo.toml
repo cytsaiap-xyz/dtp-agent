@@ -1,11 +1,11 @@
 [package]
-name = "openchamber-desktop"
+name = "dtp-agent-desktop"
 version = "1.9.1"
 edition = "2021"
 publish = false
 
 [[bin]]
-name = "openchamber-desktop"
+name = "dtp-agent-desktop"
 path = "src/main.rs"
 
 [features]
